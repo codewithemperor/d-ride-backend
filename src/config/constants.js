@@ -1,0 +1,200 @@
+// User Roles
+export const ROLES = {
+  DRIVER: 'DRIVER',
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+};
+
+// Order Status
+export const ORDER_STATUS = {
+  PENDING: 'PENDING',
+  SEARCHING: 'SEARCHING',
+  OFFERED: 'OFFERED',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED_BY_DRIVER: 'REJECTED_BY_DRIVER',
+  DRIVER_EN_ROUTE_TO_PICKUP: 'DRIVER_EN_ROUTE_TO_PICKUP',
+  ARRIVED_AT_PICKUP: 'ARRIVED_AT_PICKUP',
+  PACKAGE_PICKED_UP: 'PACKAGE_PICKED_UP',
+  IN_TRANSIT: 'IN_TRANSIT',
+  ARRIVED_AT_DROPOFF: 'ARRIVED_AT_DROPOFF',
+  DELIVERED: 'DELIVERED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED_BY_USER: 'CANCELLED_BY_USER',
+  CANCELLED_BY_DRIVER: 'CANCELLED_BY_DRIVER',
+  CANCELLED_BY_SYSTEM: 'CANCELLED_BY_SYSTEM',
+  DISPUTED: 'DISPUTED',
+  FAILED: 'FAILED',
+};
+
+// Payment Status
+export const PAYMENT_STATUS = {
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED',
+};
+
+// Payment Method
+export const PAYMENT_METHOD = {
+  CASH: 'CASH',
+  CARD: 'CARD',
+  WALLET: 'WALLET',
+  BANK_TRANSFER: 'BANK_TRANSFER',
+};
+
+// KYC Status
+export const KYC_STATUS = {
+  PENDING: 'PENDING',
+  VERIFIED: 'VERIFIED',
+  REJECTED: 'REJECTED',
+};
+
+// Driver Status
+export const DRIVER_STATUS = {
+  OFFLINE: 'OFFLINE',
+  ONLINE: 'ONLINE',
+  BUSY: 'BUSY',
+  UNAVAILABLE: 'UNAVAILABLE',
+};
+
+// Notification Types
+export const NOTIFICATION_TYPES = {
+  ORDER_NEW: 'ORDER_NEW',
+  DRIVER_ASSIGNED: 'DRIVER_ASSIGNED',
+  ORDER_ACCEPTED: 'ORDER_ACCEPTED',
+  ORDER_REJECTED: 'ORDER_REJECTED',
+  ORDER_PICKED_UP: 'ORDER_PICKED_UP',
+  ORDER_IN_TRANSIT: 'ORDER_IN_TRANSIT',
+  ORDER_DELIVERED: 'ORDER_DELIVERED',
+  ORDER_COMPLETED: 'ORDER_COMPLETED',
+  ORDER_CANCELLED: 'ORDER_CANCELLED',
+  KYC_APPROVED: 'KYC_APPROVED',
+  KYC_REJECTED: 'KYC_REJECTED',
+  PAYMENT_SUCCESS: 'PAYMENT_SUCCESS',
+  PAYMENT_FAILED: 'PAYMENT_FAILED',
+  DRIVER_ONLINE: 'DRIVER_ONLINE',
+  DRIVER_OFFLINE: 'DRIVER_OFFLINE',
+  DISPUTE_OPENED: 'DISPUTE_OPENED',
+  DISPUTE_RESOLVED: 'DISPUTE_RESOLVED',
+  SYSTEM_NOTIFICATION: 'SYSTEM_NOTIFICATION',
+};
+
+// Notification Channels
+export const NOTIFICATION_CHANNELS = {
+  PUSH: 'PUSH',
+  EMAIL: 'EMAIL',
+  SMS: 'SMS',
+  IN_APP: 'IN_APP',
+};
+
+// Notification Status
+export const NOTIFICATION_STATUS = {
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED',
+  READ: 'READ',
+};
+
+// Platform Types
+export const PLATFORM = {
+  IOS: 'IOS',
+  ANDROID: 'ANDROID',
+  WEB: 'WEB',
+};
+
+// Dispute Status
+export const DISPUTE_STATUS = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED',
+};
+
+// Address Types
+export const ADDRESS_TYPES = {
+  HOME: 'HOME',
+  OFFICE: 'OFFICE',
+  OTHER: 'OTHER',
+};
+
+// Fare Constants (in Naira)
+export const FARE_CONSTANTS = {
+  BASE_FARE: 500,
+  PER_KM_RATE: 100,
+  SURGE_MULTIPLIER: 1.0,
+  MINIMUM_FARE: 300,
+  WAITING_CHARGE_PER_MINUTE: 10,
+  NIGHT_SURGE_MULTIPLIER: 1.5,
+  PEAK_SURGE_MULTIPLIER: 1.2,
+};
+
+// Location Constants
+export const LOCATION_CONSTANTS = {
+  UPDATE_INTERVAL: 10, // seconds
+  LOCATION_CACHE_TTL: 300, // 5 minutes in seconds
+  DRIVER_SEARCH_RADIUS: 10, // km
+  MAX_SEARCH_RADIUS: 20, // km
+  LOCATION_ARCHIVE_INTERVAL: 3600, // 1 hour in seconds
+};
+
+// Time Constants
+export const TIME_CONSTANTS = {
+  JWT_EXPIRY: 7 * 24 * 60 * 60, // 7 days in seconds
+  OTP_EXPIRY: 60, // 60 seconds
+  RESET_TOKEN_EXPIRY: 5 * 60, // 5 minutes in seconds
+  AUTO_DISPUTE_THRESHOLD: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
+  DRIVER_TIMEOUT_SECONDS: 30,
+  ORDER_ACCEPT_TIMEOUT: 60,
+  LOCATION_UPDATE_TIMEOUT: 30,
+};
+
+// File Constants
+export const FILE_CONSTANTS = {
+  MAX_PROFILE_PIC_SIZE: 2 * 1024 * 1024, // 2MB in bytes
+  MAX_KYC_DOC_SIZE: 5 * 1024 * 1024, // 5MB in bytes
+  MAX_GOODS_IMAGE_SIZE: 2 * 1024 * 1024, // 2MB in bytes
+  ALLOWED_IMAGE_FORMATS: ['image/jpeg', 'image/png', 'image/jpg'],
+  ALLOWED_DOCUMENT_FORMATS: ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'],
+};
+
+// Rate Limiting Constants
+export const RATE_LIMITING = {
+  MAX_REQUESTS: 100,
+  WINDOW_MS: 15 * 60 * 1000, // 15 minutes
+  LOGIN_MAX_REQUESTS: 5,
+  LOGIN_WINDOW_MS: 15 * 60 * 1000, // 15 minutes
+  OTP_MAX_REQUESTS: 3,
+  OTP_WINDOW_MS: 60 * 1000, // 1 minute
+};
+
+// Validation Constants
+export const VALIDATION = {
+  PASSWORD_MIN_LENGTH: 8,
+  PHONE_REGEX: /^[+]?[1-9]\d{1,14}$/,
+  EMAIL_REGEX: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  NAME_MIN_LENGTH: 2,
+  NAME_MAX_LENGTH: 50,
+  ADDRESS_MIN_LENGTH: 10,
+  ADDRESS_MAX_LENGTH: 200,
+  PACKAGE_DESCRIPTION_MAX_LENGTH: 500,
+  DISPUTE_TITLE_MAX_LENGTH: 100,
+  DISPUTE_DESCRIPTION_MAX_LENGTH: 1000,
+};
+
+// Pagination Constants
+export const PAGINATION = {
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100,
+  DEFAULT_PAGE: 1,
+};
+
+// Cache Keys
+export const CACHE_KEYS = {
+  DRIVER_LOCATION: 'driver_location:',
+  USER_SESSION: 'user_session:',
+  OTP: 'otp:',
+  RATE_LIMIT: 'rate_limit:',
+  DRIVER_AVAILABILITY: 'driver_availability:',
+  ORDER_CACHE: 'order:',
+  USER_NOTIFICATIONS: 'user_notifications:',
+};

@@ -1,0 +1,337 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Model (Base for all user types)
+model User {
+  id              String   @id @default(uuid()) @map("id")
+  email           String   @unique @map("email")
+  phone           String   @unique @map("phone")
+  password        String   @map("password")
+  role            UserRole @map("role")
+  fullName        String   @map("full_name")
+  profilePicture  String?  @map("profile_picture")
+  locationState   String?  @map("location_state")
+  isActive        Boolean  @default(true) @map("is_active")
+  isDeleted       Boolean  @default(false) @map("is_deleted")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  driver          Driver?           @relation("DriverUser")
+  deviceTokens    DeviceToken[]
+  savedAddresses  SavedAddress[]
+  deliveries      Delivery[]        @relation("CustomerDeliveries")
+  disputes        Dispute[]        @relation("UserDisputes")
+  notificationLogs NotificationLog[]
+
+  @@map("users")
+  @@index([email, role])
+  @@index([phone])
+}
+
+// Driver Model (Extended profile for drivers)
+model Driver {
+  id                    String        @id @default(uuid()) @map("id")
+  userId                String        @unique @map("user_id")
+  nationalIdUrl         String?       @map("national_id_url")
+  licenseUrl            String?       @map("license_url")
+  vehicleRegistrationUrl String?      @map("vehicle_registration_url")
+  nationalIdStatus      KYCStatus     @default(PENDING) @map("national_id_status")
+  licenseStatus         KYCStatus     @default(PENDING) @map("license_status")
+  vehicleRegStatus      KYCStatus     @default(PENDING) @map("vehicle_reg_status")
+  overallKycStatus      KYCStatus     @default(PENDING) @map("overall_kyc_status")
+  vehicleType           String        @map("vehicle_type")
+  vehicleModel          String        @map("vehicle_model")
+  plateNumber           String        @map("plate_number")
+  status                DriverStatus  @default(OFFLINE) @map("status")
+  isAvailable           Boolean       @default(true) @map("is_available")
+  todayEarnings         Decimal       @default(0) @map("today_earnings") @db.Decimal(10, 2)
+  totalEarnings         Decimal       @default(0) @map("total_earnings") @db.Decimal(10, 2)
+  completedDeliveries   Int           @default(0) @map("completed_deliveries")
+  averageRating         Decimal?      @map("average_rating") @db.Decimal(2, 1)
+  totalRatings          Int           @default(0) @map("total_ratings")
+  lastLocationUpdate    DateTime?     @map("last_location_update")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  user          User            @relation("DriverUser", fields: [userId], references: [id])
+  deliveries    Delivery[]
+  locations     DriverLocation[]
+
+  @@map("drivers")
+  @@index([overallKycStatus, isAvailable])
+  @@index([status])
+}
+
+// Delivery/Order Model
+model Delivery {
+  id                    String            @id @default(uuid()) @map("id")
+  customerUserId        String            @map("customer_user_id")
+  driverId              String?           @map("driver_id")
+  receiverPhone         String            @map("receiver_phone")
+  pickupAddress         String            @map("pickup_address")
+  pickupCoordinates     Json              @map("pickup_coordinates")
+  dropoffAddress        String            @map("dropoff_address")
+  dropoffCoordinates    Json              @map("dropoff_coordinates")
+  packageImageUrl       String?           @map("package_image_url")
+  packageDescription    String            @map("package_description")
+  estimatedFare         Decimal           @map("estimated_fare") @db.Decimal(10, 2)
+  actualFare            Decimal?          @map("actual_fare") @db.Decimal(10, 2)
+  distanceKm            Decimal?          @map("distance_km") @db.Decimal(10, 2)
+  status                OrderStatus       @default(PENDING) @map("status")
+  paymentStatus         PaymentStatus     @default(PENDING) @map("payment_status")
+  paymentMethod         PaymentMethod     @default(CASH) @map("payment_method")
+  requestedAt           DateTime          @default(now()) @map("requested_at")
+  acceptedAt            DateTime?         @map("accepted_at")
+  pickedUpAt            DateTime?         @map("picked_up_at")
+  deliveredAt           DateTime?         @map("delivered_at")
+  completedAt           DateTime?         @map("completed_at")
+
+  // Relations
+  customer              User             @relation("CustomerDeliveries", fields: [customerUserId], references: [id])
+  driver                Driver?          @relation(fields: [driverId], references: [id])
+  disputes              Dispute[]
+  statusHistory         OrderStatusHistory[]
+
+  @@map("deliveries")
+  @@index([status, requestedAt])
+  @@index([driverId, status])
+  @@index([customerUserId])
+}
+
+// DriverLocation Model (GPS tracking history)
+model DriverLocation {
+  id        String   @id @default(uuid()) @map("id")
+  driverId  String   @map("driver_id")
+  latitude  Decimal  @map("latitude") @db.Decimal(10, 8)
+  longitude Decimal  @map("longitude") @db.Decimal(11, 8)
+  accuracy  Float?   @map("accuracy")
+  speed     Float?   @map("speed")
+  heading   Float?   @map("heading")
+  timestamp DateTime @default(now()) @map("timestamp")
+
+  // Relations
+  driver Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@map("driver_locations")
+  @@index([driverId, timestamp])
+  @@index([timestamp])
+}
+
+// DeviceToken Model (Push notification tokens)
+model DeviceToken {
+  id          String    @id @default(uuid()) @map("id")
+  userId      String    @map("user_id")
+  fcmToken    String    @unique @map("fcm_token")
+  platform    Platform  @map("platform")
+  deviceId    String?   @map("device_id")
+  isActive    Boolean   @default(true) @map("is_active")
+  lastUsedAt  DateTime? @map("last_used_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("device_tokens")
+  @@index([userId, isActive])
+}
+
+// NotificationLog Model (Notification history)
+model NotificationLog {
+  id            String              @id @default(uuid()) @map("id")
+  userId        String              @map("user_id")
+  type          NotificationType    @map("type")
+  channel       NotificationChannel @map("channel")
+  title         String              @map("title")
+  body          String              @map("body")
+  additionalData Json?              @map("additional_data")
+  status        NotificationStatus  @default(PENDING) @map("status")
+  sentAt        DateTime?           @map("sent_at")
+  readAt        DateTime?           @map("read_at")
+  errorMessage  String?             @map("error_message")
+  createdAt     DateTime            @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_logs")
+  @@index([userId, status])
+  @@index([createdAt])
+}
+
+// Dispute Model
+model Dispute {
+  id              String        @id @default(uuid()) @map("id")
+  deliveryId      String        @map("delivery_id")
+  raisedByUserId  String        @map("raised_by_user_id")
+  title           String        @map("title")
+  description     String        @map("description")
+  status          DisputeStatus @default(OPEN) @map("status")
+  resolutionNotes String?       @map("resolution_notes")
+  resolvedByAdminId String?     @map("resolved_by_admin_id")
+  resolvedAt      DateTime?     @map("resolved_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  raisedBy User @relation("UserDisputes", fields: [raisedByUserId], references: [id])
+
+  @@map("disputes")
+  @@index([status])
+  @@index([deliveryId])
+}
+
+// SavedAddress Model
+model SavedAddress {
+  id          String        @id @default(uuid()) @map("id")
+  userId      String        @map("user_id")
+  addressType AddressType   @map("address_type")
+  fullAddress String        @map("full_address")
+  coordinates Json?         @map("coordinates")
+  isDefault   Boolean       @default(false) @map("is_default")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("saved_addresses")
+  @@index([userId])
+}
+
+// OrderStatusHistory Model (Audit trail)
+model OrderStatusHistory {
+  id          String      @id @default(uuid()) @map("id")
+  deliveryId  String      @map("delivery_id")
+  fromStatus  OrderStatus @map("from_status")
+  toStatus    OrderStatus @map("to_status")
+  changedBy   String?     @map("changed_by")
+  timestamp   DateTime    @default(now()) @map("timestamp")
+  notes       String?     @map("notes")
+
+  // Relations
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_history")
+  @@index([deliveryId, timestamp])
+}
+
+// Enums
+
+enum UserRole {
+  DRIVER
+  USER
+  ADMIN
+}
+
+enum KYCStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DriverStatus {
+  OFFLINE
+  ONLINE
+  BUSY
+  UNAVAILABLE
+}
+
+enum OrderStatus {
+  PENDING
+  SEARCHING
+  OFFERED
+  ACCEPTED
+  REJECTED_BY_DRIVER
+  DRIVER_EN_ROUTE_TO_PICKUP
+  ARRIVED_AT_PICKUP
+  PACKAGE_PICKED_UP
+  IN_TRANSIT
+  ARRIVED_AT_DROPOFF
+  DELIVERED
+  COMPLETED
+  CANCELLED_BY_USER
+  CANCELLED_BY_DRIVER
+  CANCELLED_BY_SYSTEM
+  DISPUTED
+  FAILED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  WALLET
+  BANK_TRANSFER
+}
+
+enum Platform {
+  IOS
+  ANDROID
+  WEB
+}
+
+enum NotificationType {
+  ORDER_NEW
+  DRIVER_ASSIGNED
+  ORDER_ACCEPTED
+  ORDER_REJECTED
+  ORDER_PICKED_UP
+  ORDER_IN_TRANSIT
+  ORDER_DELIVERED
+  ORDER_COMPLETED
+  ORDER_CANCELLED
+  KYC_APPROVED
+  KYC_REJECTED
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  DRIVER_ONLINE
+  DRIVER_OFFLINE
+  DISPUTE_OPENED
+  DISPUTE_RESOLVED
+  SYSTEM_NOTIFICATION
+}
+
+enum NotificationChannel {
+  PUSH
+  EMAIL
+  SMS
+  IN_APP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  READ
+}
+
+enum DisputeStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum AddressType {
+  HOME
+  OFFICE
+  OTHER
+}
