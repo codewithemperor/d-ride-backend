@@ -85,7 +85,11 @@ export const config = {
   // File Upload
   upload: {
     maxFileSize: parseInt(process.env.MAX_FILE_SIZE) || 5242880,
-    allowedFileTypes: process.env.ALLOWED_FILE_TYPES?.split(',') || ['image/jpeg', 'image/png', 'application/pdf'],
+    allowedFileTypes: process.env.ALLOWED_FILE_TYPES?.split(',') || [
+      'image/jpeg',
+      'image/png',
+      'application/pdf',
+    ],
   },
 
   // Notifications

@@ -35,7 +35,7 @@ const logger = winston.createLogger({
       maxFiles: '30d',
       maxSize: '20m',
     }),
-    
+
     // Combined log file
     new DailyRotateFile({
       filename: 'logs/combined-%DATE%.log',
@@ -48,9 +48,11 @@ const logger = winston.createLogger({
 
 // Add console transport for development
 if (process.env.NODE_ENV !== 'production') {
-  logger.add(new winston.transports.Console({
-    format: consoleFormat,
-  }));
+  logger.add(
+    new winston.transports.Console({
+      format: consoleFormat,
+    })
+  );
 }
 
 // Custom logger methods with metadata support
@@ -58,25 +60,25 @@ const loggerWithMeta = {
   error: (message, meta = {}) => {
     logger.error(message, meta);
   },
-  
+
   warn: (message, meta = {}) => {
     logger.warn(message, meta);
   },
-  
+
   info: (message, meta = {}) => {
     logger.info(message, meta);
   },
-  
+
   http: (message, meta = {}) => {
     logger.http(message, meta);
   },
-  
+
   debug: (message, meta = {}) => {
     logger.debug(message, meta);
   },
-  
+
   // Helper for logging with request context
-  withRequest: (req) => ({
+  withRequest: req => ({
     error: (message, meta = {}) => {
       logger.error(message, {
         ...meta,
@@ -87,7 +89,7 @@ const loggerWithMeta = {
         userAgent: req.get('User-Agent'),
       });
     },
-    
+
     info: (message, meta = {}) => {
       logger.info(message, {
         ...meta,
@@ -97,7 +99,7 @@ const loggerWithMeta = {
         ip: req.ip,
       });
     },
-    
+
     debug: (message, meta = {}) => {
       logger.debug(message, {
         ...meta,
@@ -108,17 +110,17 @@ const loggerWithMeta = {
       });
     },
   }),
-  
+
   // Helper for logging with user context
-  withUser: (userId) => ({
+  withUser: userId => ({
     error: (message, meta = {}) => {
       logger.error(message, { ...meta, userId });
     },
-    
+
     info: (message, meta = {}) => {
       logger.info(message, { ...meta, userId });
     },
-    
+
     debug: (message, meta = {}) => {
       logger.debug(message, { ...meta, userId });
     },
